@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-6xl mx-auto py-8">
+    <!-- Header Area -->
+    <div class="flex items-center justify-between mb-10">
+        <div>
+            <h1 class="text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">System Archive</h1>
+            <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage deleted tasks and deactivated user accounts.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="flex items-center space-x-2 text-sm text-indigo-600 dark:text-indigo-400 font-bold hover:underline transition">
+            <span>←</span> <span>Back to Dashboard</span>
+        </a>
+    </div>
+
+    <!-- Archived Tasks Section -->
+    <div class="mb-14">
+        <h2 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mb-4 flex items-center">
+            <span class="mr-2 text-lg">📋</span> Archived Tasks
+        </h2>
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700">
+                        <tr class="text-[10px] uppercase font-black text-slate-400 dark:text-slate-500 tracking-widest">
+                            <th class="px-8 py-5">Task Name</th>
+                            <th class="px-8 py-5">Original Assignee</th>
+                            <th class="px-8 py-5 text-right">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50 dark:divide-slate-700/50">
+                        {% for task in archived_tasks %}
+                        <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/20 transition-colors group">
+                            <td class="px-8 py-5 text-sm font-bold text-slate-700 dark:text-slate-200">{{ task.title }}</td>
+                            <td class="px-8 py-5">
+                                <div class="flex items-center space-x-2">
+                                    <div class="h-6 w-6 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-[10px] font-bold text-slate-500">
+                                        {{ task.assigned_to.username|slice:":1"|upper }}
+                                    </div>
+                                    <span class="text-sm text-slate-500 dark:text-slate-400 font-medium">{{ task.assigned_to.username }}</span>
+                                </div>
+                            </td>
+                            <td class="px-8 py-5 text-right space-x-4">
+                                <a href="{% url 'restore_task' task.pk %}" class="text-indigo-600 dark:text-indigo-400 font-black text-[10px] uppercase tracking-tighter hover:text-indigo-700 dark:hover:text-indigo-300">Restore</a>
+                                <a href="{% url 'permanent_delete_task' task.pk %}" 
+                                   onclick="return confirm('Danger: This will delete the task forever!')" 
+                                   class="text-red-400 dark:text-red-500/50 font-black text-[10px] uppercase tracking-tighter hover:text-red-600 dark:hover:text-red-400">Delete Forever</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="px-8 py-20 text-center">
+                                <div class="flex flex-col items-center">
+                                    <span class="text-4xl mb-4 opacity-20">🗑️</span>
+                                    <p class="text-slate-400 dark:text-slate-500 text-sm font-medium italic">Task archive is currently empty.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Archived Users Section -->
+    <div>
+        <h2 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mb-4 flex items-center">
+            <span class="mr-2 text-lg">👥</span> Deactivated Users
+        </h2>
+        <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700">
+                        <tr class="text-[10px] uppercase font-black text-slate-400 dark:text-slate-500 tracking-widest">
+                            <th class="px-8 py-5">User Account</th>
+                            <th class="px-8 py-5">Email Address</th>
+                            <th class="px-8 py-5 text-right">Account Security</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50 dark:divide-slate-700/50">
+                        {% for u in archived_users %}
+                        <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-700/20 transition-colors">
+                            <td class="px-8 py-5 text-sm font-bold text-slate-700 dark:text-slate-200">{{ u.username }}</td>
+                            <td class="px-8 py-5 text-sm text-slate-500 dark:text-slate-400 font-medium">{{ u.email }}</td>
+                            <td class="px-8 py-5 text-right space-x-4">
+                                <a href="{% url 'restore_user' u.pk %}" class="text-emerald-600 dark:text-emerald-400 font-black text-[10px] uppercase tracking-tighter hover:text-emerald-700 dark:hover:text-emerald-300">Reactivate</a>
+                                <a href="{% url 'permanent_delete_user' u.pk %}" 
+                                   onclick="return confirm('Danger: This will delete the user and all their history forever!')" 
+                                   class="text-red-400 dark:text-red-500/50 font-black text-[10px] uppercase tracking-tighter hover:text-red-600 dark:hover:text-red-400">Wipe Data</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="px-8 py-20 text-center">
+                                <div class="flex flex-col items-center">
+                                    <span class="text-4xl mb-4 opacity-20">🛡️</span>
+                                    <p class="text-slate-400 dark:text-slate-500 text-sm font-medium italic">No inactive users found.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

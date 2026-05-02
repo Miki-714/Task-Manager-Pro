@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="min-h-[70vh] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md">
+        <h2 class="text-center text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">
+            Welcome Back
+        </h2>
+        <p class="mt-2 text-center text-sm text-slate-500 dark:text-slate-400">
+            Please enter your details to sign in
+        </p>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div class="bg-white dark:bg-slate-800 py-8 px-6 shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700 rounded-3xl sm:px-10">
+            
+            <form method="post" class="space-y-5">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="p-3 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm border border-red-100 dark:border-red-800/30">
+                        {{ form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                        {{ field.label }}
+                    </label>
+                    <div class="relative">
+                        <input type="{{ field.field.widget.input_type }}" 
+                               name="{{ field.name }}" 
+                               id="{{ field.id_for_label }}"
+                               class="block w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-800 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all duration-200"
+                               placeholder="Enter your {{ field.label|lower }}">
+                    </div>
+                    {% if field.errors %}
+                        <p class="text-red-500 text-xs mt-1.5 ml-1">{{ field.errors.0 }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <div class="flex items-center justify-end">
+                    <a href="{% url 'password_reset' %}" class="text-xs font-bold text-blue-600 hover:text-blue-500 transition-colors">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-2xl shadow-lg shadow-blue-200 dark:shadow-none text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transform active:scale-[0.98] transition-all duration-200">
+                        Sign In
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-slate-50 dark:border-slate-700 text-center">
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    No account? 
+                    <a href="{% url 'signup' %}" class="font-bold text-blue-600 hover:text-blue-500 transition-colors">
+                        Create one now
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

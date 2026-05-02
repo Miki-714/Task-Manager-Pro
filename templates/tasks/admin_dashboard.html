@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<script src="{% static 'js/chart.umd.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<div class="max-w-7xl mx-auto px-4 pb-12">
+    <!-- Header Stats Row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        {% for label, value in stats.items %}
+        {% if label != 'total' %}
+        <div class="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{{ label }}</p>
+            <p class="text-2xl font-black text-slate-800 dark:text-white">{{ value }}</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Main Analytics Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- 1. Mixed Chart: Distribution vs Trend (New) -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-800 p-6 rounded-[2.5rem] shadow-sm border border-slate-100 dark:border-slate-700">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-slate-800 dark:text-white">Performance Overview</h3>
+                <span class="text-[10px] bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full font-bold uppercase">Live Sync</span>
+            </div>
+            <div class="h-80">
+                <canvas id="mixedChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 2. Doughnut with Center Summary -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-800 p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-700">
+            <h3 class="font-bold text-slate-800 dark:text-white mb-6">Task Composition</h3>
+            <div class="h-64 relative">
+                <canvas id="doughnutChart"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                    <span class="text-3xl font-black text-slate-800 dark:text-white">{{ stats.total }}</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400">Total Tasks</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Visuals Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 3. Radar Chart -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-700">
+            <h3 class="font-bold text-slate-800 dark:text-white mb-4">Status Profile</h3>
+            <div class="h-64"><canvas id="radarChart"></canvas></div>
+        </div>
+
+        <!-- 4. Polar Area -->
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-[2.5rem] border border-slate-100 dark:border-slate-700">
+            <h3 class="font-bold text-slate-800 dark:text-white mb-4">Volume Density</h3>
+            <div class="h-64"><canvas id="polarChart"></canvas></div>
+        </div>
+
+        <!-- 5. Complexity Bubble (Simulated Data) -->
+        <div class="bg-indigo-600 p-6 rounded-[2.5rem] text-white shadow-xl">
+            <h3 class="font-bold mb-4">Complexity Matrix</h3>
+            <div class="h-64"><canvas id="bubbleChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const isDark = document.documentElement.classList.contains('dark');
+    const barData = {{ bar_data_json|safe }};
+    const lineData = {{ line_data_json|safe }};
+    const themeColors = ['#6366f1', '#10b981', '#f59e0b'];
+
+    Chart.defaults.color = isDark ? '#94a3b8' : '#64748b';
+    Chart.defaults.font.family = 'Inter, sans-serif';
+
+    // 1. Mixed Chart (Bar + Line)
+    new Chart(document.getElementById('mixedChart'), {
+        type: 'bar',
+        data: {
+            labels: barData.labels,
+            datasets: [{
+                label: 'Current Status',
+                data: barData.values,
+                backgroundColor: themeColors,
+                borderRadius: 20,
+                order: 2
+            }, {
+                label: 'Average Trend',
+                data: barData.values.map(v => v * 0.8), // Simulated trend line
+                type: 'line',
+                borderColor: '#6366f1',
+                borderWidth: 3,
+                pointRadius: 4,
+                tension: 0.4,
+                order: 1
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: isDark ? '#1e293b' : '#f1f5f9' } }, x: { grid: { display: false } } }
+        }
+    });
+
+    // 2. Doughnut
+    new Chart(document.getElementById('doughnutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: barData.labels,
+            datasets: [{ data: barData.values, backgroundColor: themeColors, borderWidth: 0, cutout: '85%' }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+    });
+
+    // 3. Radar
+    new Chart(document.getElementById('radarChart'), {
+        type: 'radar',
+        data: {
+            labels: barData.labels,
+            datasets: [{ data: barData.values, borderColor: '#6366f1', backgroundColor: 'rgba(99, 102, 241, 0.1)', borderWidth: 2 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { ticks: { display: false }, grid: { color: isDark ? '#334155' : '#f1f5f9' } } } }
+    });
+
+    // 4. Polar Area
+    new Chart(document.getElementById('polarChart'), {
+        type: 'polarArea',
+        data: {
+            labels: barData.labels,
+            datasets: [{ data: barData.values, backgroundColor: themeColors.map(c => c + '88'), borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { r: { ticks: { display: false }, grid: { color: isDark ? '#334155' : '#f1f5f9' } } } }
+    });
+
+    // 5. Bubble Chart (Simulated Complexity)
+    new Chart(document.getElementById('bubbleChart'), {
+        type: 'bubble',
+        data: {
+            datasets: [{
+                label: 'Complexity',
+                data: [
+                    {x: 10, y: 20, r: 15}, {x: 20, y: 30, r: 10}, 
+                    {x: 30, y: 10, r: 25}, {x: 40, y: 40, r: 12}
+                ],
+                backgroundColor: 'rgba(255, 255, 255, 0.4)',
+                borderColor: '#fff',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { 
+                x: { display: false }, 
+                y: { display: false } 
+            }
+        }
+    });
+</script>
+{% endblock %}

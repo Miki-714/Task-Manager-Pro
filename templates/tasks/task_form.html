@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white dark:bg-slate-800 p-8 sm:p-10 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700 transition-all">
+    <div class="mb-8">
+        <h2 class="text-3xl font-extrabold text-slate-800 dark:text-white tracking-tight">
+            {% if not task %}Create New Task{% elif user.is_staff %}Edit Task{% else %}Update Progress{% endif %}
+        </h2>
+        <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">
+            {% if user.is_staff %}Set objectives and assign team members.{% else %}Update the current status of your assignment.{% endif %}
+        </p>
+    </div>
+
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Title Field -->
+        <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 ml-1">Task Title</label>
+            <input type="text" name="title" value="{{ task.title|default:'' }}" 
+                   class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all {% if not user.is_staff %}opacity-60 cursor-not-allowed{% endif %}"
+                   {% if not user.is_staff %}readonly{% endif %} required 
+                   placeholder="e.g. Q4 Financial Audit">
+        </div>
+
+        <!-- Description Field -->
+        <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 ml-1">Detailed Description</label>
+            <textarea name="description" rows="4" 
+                      class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all {% if not user.is_staff %}opacity-60 cursor-not-allowed{% endif %}"
+                      {% if not user.is_staff %}readonly{% endif %} required 
+                      placeholder="Describe the task goals...">{{ task.description|default:'' }}</textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Assignment Field -->
+            <div>
+                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 ml-1">Assigned To</label>
+                {% if user.is_staff %}
+                <div class="relative">
+                    <select name="assigned_to" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none appearance-none cursor-pointer" required>
+                        {% for u in users %}
+                            <option value="{{ u.id }}" {% if task.assigned_to.id == u.id %}selected{% endif %}>
+                                {{ u.username|title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-slate-400">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </div>
+                </div>
+                {% else %}
+                <div class="w-full px-4 py-3 bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-2xl text-slate-500 dark:text-slate-500 font-medium">
+                    {{ task.assigned_to.username|title }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Status Field -->
+            <div>
+                <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 ml-1">Current Status</label>
+                <div class="relative">
+                    <select name="status" class="w-full px-4 py-3 bg-blue-50/50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 rounded-2xl text-blue-700 dark:text-blue-400 font-bold focus:ring-2 focus:ring-blue-500 outline-none appearance-none cursor-pointer">
+                        <option value="todo" {% if task.status == 'todo' %}selected{% endif %}>To Do</option>
+                        <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                        <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-blue-400">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-6 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-10 py-3.5 rounded-2xl font-bold shadow-lg shadow-blue-200 dark:shadow-none transition-all active:scale-[0.98]">
+                {% if user.is_staff %}Save Changes{% else %}Update Status{% endif %}
+            </button>
+            <a href="{% url 'task_list' %}" class="text-slate-400 dark:text-slate-500 text-sm font-bold hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
+                Cancel and exit
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

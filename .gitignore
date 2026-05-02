@@ -1,0 +1,35 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.env
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Django ---
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+# Do not ignore 'static/' because it contains your local Chart.js
+# But we can ignore the files collected by Django's collectstatic
+/static_root/
+
+# --- IDEs & Editors ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# --- Logs & Databases ---
+*.log
+*.sql
+*.sqlite
+
+# --- Node/Tailwind (If using local builds) ---
+node_modules/
+.npm

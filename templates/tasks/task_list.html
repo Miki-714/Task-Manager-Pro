@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <!-- Header Area -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+        <div>
+            <h1 class="text-4xl font-extrabold text-slate-800 dark:text-white tracking-tight">Task Directory</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-2 font-medium">Centralized management for all system assignments.</p>
+        </div>
+        <div class="flex items-center space-x-3">
+            <a href="{% url 'dashboard' %}" class="px-5 py-2.5 text-sm font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm">
+                ← Dashboard
+            </a>
+            {% if user.is_staff %}
+            <a href="{% url 'task_create' %}" class="px-5 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-200 dark:shadow-none transition-all active:scale-95">
+                + Create Task
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl border border-slate-100 dark:border-slate-700 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em] mb-1">Total Tasks</p>
+                <p class="text-3xl font-bold text-slate-800 dark:text-white">{{ tasks.count }}</p>
+            </div>
+            <div class="h-12 w-12 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center text-xl">
+                📋
+            </div>
+        </div>
+        <!-- Placeholder for more stats if needed -->
+    </div>
+
+    <!-- Main Tasks Table -->
+    <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden transition-all">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-700">
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest leading-none">Task Details</th>
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest leading-none">Assigned To</th>
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest leading-none">Status</th>
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest leading-none">Timeline</th>
+                        <th class="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest leading-none text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50 dark:divide-slate-700/50">
+                    {% for task in tasks %}
+                    <tr class="hover:bg-slate-50/30 dark:hover:bg-slate-700/20 transition-colors group">
+                        <td class="px-8 py-6">
+                            <p class="font-bold text-slate-800 dark:text-slate-200 text-base mb-0.5 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{{ task.title }}</p>
+                            <p class="text-xs text-slate-400 dark:text-slate-500 font-medium line-clamp-1 italic">{{ task.description|truncatechars:60 }}</p>
+                        </td>
+                        <td class="px-8 py-6">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://ui-avatars.com/api/?name={{ task.assigned_to.username }}&background=6366f1&color=fff&bold=true&size=64" class="h-8 w-8 rounded-xl ring-2 ring-slate-100 dark:ring-slate-700">
+                                <span class="text-sm text-slate-600 dark:text-slate-300 font-bold">{{ task.assigned_to.username|title }}</span>
+                            </div>
+                        </td>
+                        <td class="px-8 py-6">
+                            {% if task.status == 'completed' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800/30">
+                                    ✓ Complete
+                                </span>
+                            {% elif task.status == 'in_progress' %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-800/30">
+                                    • In Progress
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-700/50 text-slate-500 dark:text-slate-400">
+                                    ○ To Do
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-8 py-6 whitespace-nowrap">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 px-2 py-1 rounded-md">
+                                {{ task.created_at|date:"M d, Y" }}
+                            </span>
+                        </td>
+                        <td class="px-8 py-6 text-right">
+                            <div class="flex justify-end items-center space-x-4">
+                                <a href="{% url 'task_edit' task.pk %}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 text-[10px] font-black uppercase tracking-tighter transition-colors">Edit</a>
+                                <form action="{% url 'soft_delete_task' task.pk %}" method="post" onsubmit="return confirm('Archive this task?');" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-slate-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-red-400 text-[10px] font-black uppercase tracking-tighter transition-colors">Archive</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-8 py-32 text-center">
+                            <div class="flex flex-col items-center">
+                                <div class="text-6xl mb-4 opacity-10">📂</div>
+                                <h3 class="text-xl font-bold text-slate-400 dark:text-slate-600">The directory is empty</h3>
+                                <p class="text-slate-400 dark:text-slate-500 text-sm mt-1">No tasks have been logged in the system yet.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
